@@ -1,0 +1,24 @@
+name: Kul Avcisi APK
+on:
+  push:
+    branches: [kul-avcisi-v1.5-paket]
+    paths: [.github/workflows/kul15-apk.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify APK
+        run: |
+          cat Kul15.zip.??? > /tmp/package.zip
+          echo "cb631e1a9e1dceb4b71661e876834dc0602911e20baadb63e739b06d957627cb  /tmp/package.zip" | sha256sum -c -
+          unzip -p /tmp/package.zip KulAvcisi-v1.5-onizleme.apk > KulAvcisi-v1.5.apk
+          echo "82056ec99531773119a961f57cf7e5543bf803c3fffee6f155296ce9aefd64b7  KulAvcisi-v1.5.apk" | sha256sum -c -
+      - name: Publish preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create kul-avcisi-v1.5-apk KulAvcisi-v1.5.apk --target "$GITHUB_SHA" --prerelease --title "Kül Avcısı v1.5 Android" --notes "Android 10+ ARM64 önizleme"
